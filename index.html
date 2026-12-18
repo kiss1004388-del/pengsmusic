@@ -63,9 +63,9 @@
 
   /* 인앱 브라우저(틱톡 등) '브라우저에서 열기' 안내 배지 */
   .open-guide{
-    position:fixed;z-index:60;top:calc(10px + env(safe-area-inset-top,0px));right:12px;
-    display:flex;align-items:center;gap:9px;max-width:min(82vw,286px);
-    padding:8px 32px 8px 9px;border-radius:16px;
+    position:fixed;z-index:60;top:calc(12px + env(safe-area-inset-top,0px));right:10px;
+    display:flex;align-items:center;gap:9px;max-width:min(86vw,290px);
+    padding:8px 10px 8px 30px;border-radius:16px;
     background:linear-gradient(180deg,rgba(43,35,23,.96),rgba(21,18,14,.96));
     border:1px solid rgba(201,167,90,.55);color:#f3e7c9;
     font-size:11.5px;line-height:1.4;letter-spacing:-.1px;
@@ -77,17 +77,17 @@
     flex:0 0 32px;width:32px;height:32px;border-radius:50%;
     display:flex;align-items:center;justify-content:center;
     background:radial-gradient(circle at 35% 30%,rgba(232,200,120,.38),rgba(201,167,90,.10));
-    border:1px solid rgba(232,200,120,.6);color:#f5dc9a;font-size:18px;font-weight:700;
+    border:1px solid rgba(232,200,120,.6);color:#f5dc9a;font-size:19px;font-weight:700;
     box-shadow:0 0 12px rgba(201,167,90,.28)
   }
-  .open-guide .og-ico span{display:inline-block;animation:ogBounce 1.5s ease-in-out infinite}
+  .open-guide .og-ico span{display:inline-block;animation:ogBounce 1.2s ease-in-out infinite}
   .open-guide .og-txt{min-width:0}
   .open-guide .og-txt strong{display:block;color:#e8d7ac;font-weight:700}
   .open-guide .og-txt b{color:#f0d188;font-weight:700}
   .open-guide .og-env{display:none;font-size:10.5px;font-weight:700;color:#f0d188}
   .open-guide .og-close{
-    position:absolute;top:4px;right:4px;width:22px;height:22px;padding:0;border:0;border-radius:50%;
-    background:rgba(255,255,255,.06);color:#b9ae9a;font-size:14px;line-height:22px;text-align:center;cursor:pointer
+    position:absolute;top:50%;left:6px;transform:translateY(-50%);width:20px;height:20px;padding:0;border:0;border-radius:50%;
+    background:rgba(255,255,255,.06);color:#b9ae9a;font-size:13px;line-height:20px;text-align:center;cursor:pointer
   }
   .open-guide .og-close:active{background:rgba(232,200,120,.25)}
   .open-guide.inapp{
@@ -104,7 +104,7 @@
   }
   .open-guide.emph .og-ico span{animation-duration:.6s}
   @keyframes ogIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
-  @keyframes ogBounce{0%,100%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(3px,-3px) rotate(4deg)}}
+  @keyframes ogBounce{0%,100%{transform:translateY(1px)}50%{transform:translateY(-5px)}}
   @keyframes ogGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
   @keyframes ogPop{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
   @media (prefers-reduced-motion:reduce){
@@ -117,13 +117,13 @@
 
 <!-- 화면 우측 상단 '브라우저에서 열기' 안내 배지 -->
 <div class="open-guide" id="openGuide" role="note" aria-label="브라우저에서 열기 안내">
-  <div class="og-ico" aria-hidden="true"><span>↗</span></div>
+  <button type="button" class="og-close" id="openGuideClose" aria-label="안내 닫기">×</button>
   <div class="og-txt">
     <span class="og-env">지금 인앱 브라우저예요</span>
     <strong>화면이 안 열리면</strong>
-    우측 상단 <b>⋮</b> → <b>'브라우저에서 열기'</b>
+    우측 상단 <b>···</b> → <b>'브라우저에서 열기'</b>
   </div>
-  <button type="button" class="og-close" id="openGuideClose" aria-label="안내 닫기">×</button>
+  <div class="og-ico" aria-hidden="true"><span>↑</span></div>
 </div>
 
 <main>
