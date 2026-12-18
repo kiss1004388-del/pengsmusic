@@ -22,7 +22,7 @@
     radial-gradient(60% 60% at 50% 0%,rgba(201,167,90,.20),transparent 70%),
     radial-gradient(50% 50% at 15% 10%,rgba(90,120,160,.18),transparent 70%);
     pointer-events:none;z-index:0}
-  main{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:28px 18px 0}
+  main{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:92px 18px 0}
   .notice{
     background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);
     border-radius:10px;padding:10px 12px;font-size:11.5px;color:#b9ae9a;
@@ -60,10 +60,72 @@
   footer{margin-top:26px;text-align:center;color:#7e7566;font-size:11.5px;line-height:1.7}
   footer a{color:#a99f8d;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.15)}
   .divider{height:1px;background:rgba(255,255,255,.08);margin:22px 0}
+
+  /* 인앱 브라우저(틱톡 등) '브라우저에서 열기' 안내 배지 */
+  .open-guide{
+    position:fixed;z-index:60;top:calc(10px + env(safe-area-inset-top,0px));right:12px;
+    display:flex;align-items:center;gap:9px;max-width:min(82vw,286px);
+    padding:8px 32px 8px 9px;border-radius:16px;
+    background:linear-gradient(180deg,rgba(43,35,23,.96),rgba(21,18,14,.96));
+    border:1px solid rgba(201,167,90,.55);color:#f3e7c9;
+    font-size:11.5px;line-height:1.4;letter-spacing:-.1px;
+    box-shadow:0 8px 24px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.35),0 0 18px rgba(201,167,90,.16);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    animation:ogIn .45s ease both;
+  }
+  .open-guide .og-ico{
+    flex:0 0 32px;width:32px;height:32px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 35% 30%,rgba(232,200,120,.38),rgba(201,167,90,.10));
+    border:1px solid rgba(232,200,120,.6);color:#f5dc9a;font-size:18px;font-weight:700;
+    box-shadow:0 0 12px rgba(201,167,90,.28)
+  }
+  .open-guide .og-ico span{display:inline-block;animation:ogBounce 1.5s ease-in-out infinite}
+  .open-guide .og-txt{min-width:0}
+  .open-guide .og-txt strong{display:block;color:#e8d7ac;font-weight:700}
+  .open-guide .og-txt b{color:#f0d188;font-weight:700}
+  .open-guide .og-env{display:none;font-size:10.5px;font-weight:700;color:#f0d188}
+  .open-guide .og-close{
+    position:absolute;top:4px;right:4px;width:22px;height:22px;padding:0;border:0;border-radius:50%;
+    background:rgba(255,255,255,.06);color:#b9ae9a;font-size:14px;line-height:22px;text-align:center;cursor:pointer
+  }
+  .open-guide .og-close:active{background:rgba(232,200,120,.25)}
+  .open-guide.inapp{
+    border-color:#e8c878;
+    box-shadow:0 8px 24px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.35),0 0 26px rgba(232,200,120,.42);
+    animation:ogIn .45s ease both,ogGlow 2s ease-in-out infinite
+  }
+  .open-guide.inapp .og-env{display:block}
+  .open-guide.inapp .og-ico span{animation-duration:.9s}
+  .open-guide.emph{
+    border-color:#f5dc9a;
+    box-shadow:0 8px 26px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.35),0 0 30px rgba(232,200,120,.55);
+    animation:ogIn .45s ease both,ogPop .7s ease-in-out 3
+  }
+  .open-guide.emph .og-ico span{animation-duration:.6s}
+  @keyframes ogIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+  @keyframes ogBounce{0%,100%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(3px,-3px) rotate(4deg)}}
+  @keyframes ogGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+  @keyframes ogPop{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+  @media (prefers-reduced-motion:reduce){
+    .open-guide,.open-guide .og-ico span,.open-guide.inapp,.open-guide.emph{animation:none}
+  }
 </style>
 </head>
 <body>
 <div class="glow"></div>
+
+<!-- 화면 우측 상단 '브라우저에서 열기' 안내 배지 -->
+<div class="open-guide" id="openGuide" role="note" aria-label="브라우저에서 열기 안내">
+  <div class="og-ico" aria-hidden="true"><span>↗</span></div>
+  <div class="og-txt">
+    <span class="og-env">지금 인앱 브라우저예요</span>
+    <strong>화면이 안 열리면</strong>
+    우측 상단 <b>⋮</b> → <b>'브라우저에서 열기'</b>
+  </div>
+  <button type="button" class="og-close" id="openGuideClose" aria-label="안내 닫기">×</button>
+</div>
+
 <main>
 
   <!-- 쿠팡 파트너스 고지: 링크가 있는 페이지이므로 맨 위 고정 -->
@@ -88,7 +150,7 @@
       <div class="arrow">›</div>
     </a>
 
-    <a class="card" href="https://kko.to/_7kJE82u1L" target="_blank" rel="noopener">
+    <a class="card" href="https://m2.melon.com/artist/song.htm?artistId=4414222" target="_blank" rel="noopener">
       <div class="ico">🎵</div>
       <div class="txt">
         <div class="t">멜론에서 전곡 듣기 · P.S</div>
@@ -128,5 +190,31 @@
   </footer>
 
 </main>
+<script>
+(function(){
+  var g=document.getElementById('openGuide');
+  var c=document.getElementById('openGuideClose');
+  if(!g){return;}
+  var ua=navigator.userAgent||'';
+  if(/TikTok|musical_ly|BytedanceWebview|Instagram|FBAN|FBAV|KAKAOTALK|NAVER\(inapp|Line\//i.test(ua)){
+    g.classList.add('inapp');
+  }
+  try{ if(sessionStorage.getItem('ogClosed')==='1'){ g.style.display='none'; } }catch(e){}
+  c.addEventListener('click',function(){
+    g.style.display='none';
+    try{ sessionStorage.setItem('ogClosed','1'); }catch(e){}
+  });
+  var melon=document.querySelector('a[href*="melon.com"]');
+  if(melon){
+    melon.addEventListener('click',function(){
+      g.style.display='';
+      try{ sessionStorage.removeItem('ogClosed'); }catch(e){}
+      g.classList.add('emph');
+      clearTimeout(g._emphT);
+      g._emphT=setTimeout(function(){ g.classList.remove('emph'); },4500);
+    });
+  }
+})();
+</script>
 </body>
 </html>
