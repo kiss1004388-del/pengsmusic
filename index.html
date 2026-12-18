@@ -103,6 +103,19 @@
     animation:ogIn .45s ease both,ogPop .7s ease-in-out 3
   }
   .open-guide.emph .og-ico span{animation-duration:.6s}
+  .card .t,.card .d{text-align:left}
+  button.card{width:100%;font-family:inherit;cursor:pointer;text-align:left}
+  .inq-box{display:none;margin-top:10px;padding:16px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(201,167,90,.35)}
+  .inq-box.open{display:block;animation:ogIn .25s ease both}
+  .inq-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:14px;font-weight:700;color:#e8d7ac}
+  .inq-close{background:none;border:0;color:#a99f8d;font-size:16px;cursor:pointer;padding:2px 6px}
+  .inq-label{display:block;font-size:11.5px;color:#b3a892;margin:10px 0 4px}
+  .inq-input,.inq-area{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.35);color:#f3efe6;font-size:13.5px;font-family:inherit}
+  .inq-area{min-height:86px;resize:vertical}
+  .inq-submit{margin-top:12px;width:100%;padding:11px;border-radius:10px;border:0;background:linear-gradient(135deg,#c9a75a,#a8863d);color:#141210;font-weight:700;font-size:14px;cursor:pointer}
+  .inq-submit:disabled{opacity:.6;cursor:default}
+  .inq-msg{margin-top:8px;font-size:12px;line-height:1.45;color:#e8d7ac}
+  .inq-msg.err{color:#f29c9c}
   @keyframes ogIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
   @keyframes ogBounce{0%,100%{transform:translateY(1px)}50%{transform:translateY(-5px)}}
   @keyframes ogGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
@@ -178,14 +191,29 @@
       <div class="arrow">›</div>
     </a>
 
-    <a class="card" href="mailto:koss100438@gmail.com">
+    <button type="button" class="card" id="inquiryBtn">
       <div class="ico">✉️</div>
       <div class="txt">
         <div class="t">문의</div>
         <div class="d">곡 사용 · 협업 · 사주 리포트 문의</div>
       </div>
       <div class="arrow">›</div>
-    </a>
+    </button>
+
+    <div class="inq-box" id="inquiryBox" aria-live="polite">
+      <div class="inq-head">
+        <span>✉️ 1:1 문의하기</span>
+        <button type="button" class="inq-close" id="inquiryClose" aria-label="문의 닫기">×</button>
+      </div>
+      <label class="inq-label" for="inqName">이름 (선택)</label>
+      <input class="inq-input" id="inqName" type="text" placeholder="이름 또는 닉네임">
+      <label class="inq-label" for="inqContact">회신받을 이메일 또는 연락처 *</label>
+      <input class="inq-input" id="inqContact" type="text" placeholder="예: name@example.com 또는 010-1234-5678">
+      <label class="inq-label" for="inqBody">문의 내용 *</label>
+      <textarea class="inq-area" id="inqBody" placeholder="곡 사용 · 협업 · 사주 리포트 등 궁금한 점을 적어 주세요."></textarea>
+      <button type="button" class="inq-submit" id="inqSend">문의 보내기</button>
+      <div class="inq-msg" id="inqMsg"></div>
+    </div>
 
   </div>
 
@@ -220,6 +248,58 @@
       g.classList.add('emph');
       clearTimeout(g._emphT);
       g._emphT=setTimeout(function(){ g.classList.remove('emph'); },4500);
+    });
+  }
+  var inqBtn=document.getElementById('inquiryBtn');
+  var inqBox=document.getElementById('inquiryBox');
+  var inqClose=document.getElementById('inquiryClose');
+  var inqSend=document.getElementById('inqSend');
+  var inqMsg=document.getElementById('inqMsg');
+  if(inqBtn&&inqBox){
+    inqBtn.addEventListener('click',function(){
+      inqBox.classList.toggle('open');
+      if(inqBox.classList.contains('open')){ inqBox.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+    });
+    inqClose.addEventListener('click',function(){ inqBox.classList.remove('open'); });
+    inqSend.addEventListener('click',function(){
+      var name=(document.getElementById('inqName').value||'').trim()||'방문자';
+      var contact=(document.getElementById('inqContact').value||'').trim();
+      var body=(document.getElementById('inqBody').value||'').trim();
+      inqMsg.className='inq-msg';
+      if(!contact){ inqMsg.className='inq-msg err'; inqMsg.textContent='회신받을 이메일이나 연락처를 입력해 주세요.'; return; }
+      if(!body){ inqMsg.className='inq-msg err'; inqMsg.textContent='문의 내용을 입력해 주세요.'; return; }
+      inqSend.disabled=true; inqSend.textContent='보내는 중...'; inqMsg.textContent='';
+      var params=new URLSearchParams();
+      params.append('_subject','[펭스뮤직 링크허브 문의] '+name);
+      params.append('_captcha','false');
+      params.append('name',name);
+      params.append('contact',contact);
+      params.append('message','[회신처] '+contact+'\n\n'+body);
+      var ac=typeof AbortController!=='undefined'?new AbortController():null;
+      var tm=ac?setTimeout(function(){ac.abort();},6000):null;
+      fetch('https://formsubmit.co/ajax/koss100438@gmail.com',{
+        method:'POST',
+        headers:{'Accept':'application/json','Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},
+        body:params.toString(),
+        signal:ac?ac.signal:undefined
+      }).then(function(r){ return r.json().catch(function(){return {};}); })
+      .then(function(d){
+        if(tm) clearTimeout(tm);
+        if(d&&d.success==='true'||d&&d.success===true){
+          inqMsg.textContent='✓ 문의를 접수했습니다! 확인 후 남겨 주신 연락처로 회신드릴게요.';
+          document.getElementById('inqContact').value='';
+          document.getElementById('inqBody').value='';
+        }else{
+          inqMsg.className='inq-msg err';
+          inqMsg.textContent='메일 전송이 아직 활성화되지 않았거나 일시 지연됐어요. 잠시 후 다시 시도해 주세요.';
+        }
+      }).catch(function(){
+        if(tm) clearTimeout(tm);
+        inqMsg.className='inq-msg err';
+        inqMsg.textContent='일시적으로 전송하지 못했어요. 잠시 후 다시 시도해 주세요.';
+      }).finally(function(){
+        inqSend.disabled=false; inqSend.textContent='문의 보내기';
+      });
     });
   }
 })();
