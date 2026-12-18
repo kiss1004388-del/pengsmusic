@@ -282,20 +282,21 @@
     timeoutMs:10000,
     offline:'지금은 부재중이에요. 잠시 후 다시 시도해 주세요.'
   };
-  var chatState={roomId:'',roomToken:'',senderName:'',since:0,seen:{},open:false,timer:null,busy:false,sending:false};
+  var chatState={roomId:'',roomToken:'',senderName:'',since:0,seen:{},open:false,timer:null,busy:false,sending:false,readAdminAt:0,lastAdminAt:0};
   function chatLoad(){
     try{
       var s=JSON.parse(localStorage.getItem(CHAT.key)||'null');
       if(s&&typeof s==='object'){
         if(s.roomId&&s.roomToken){ chatState.roomId=String(s.roomId); chatState.roomToken=String(s.roomToken); }
         if(typeof s.senderName==='string'){ chatState.senderName=s.senderName; }
+        if(typeof s.readAdminAt==='number'){ chatState.readAdminAt=s.readAdminAt; }
       }
     }catch(e){}
   }
   function chatSave(){
     try{
       if(chatState.roomId||chatState.senderName){
-        localStorage.setItem(CHAT.key, JSON.stringify({roomId:chatState.roomId,roomToken:chatState.roomToken,senderName:chatState.senderName}));
+        localStorage.setItem(CHAT.key, JSON.stringify({roomId:chatState.roomId,roomToken:chatState.roomToken,senderName:chatState.senderName,readAdminAt:chatState.readAdminAt||0}));
       }
     }catch(e){}
   }
@@ -339,6 +340,10 @@
       box.appendChild(row);
     }
     if(typeof m.createdAt==='number'&&m.createdAt>chatState.since){ chatState.since=m.createdAt; }
+    if(m.role==='admin'&&typeof m.createdAt==='number'){
+      if(m.createdAt>(chatState.lastAdminAt||0)){ chatState.lastAdminAt=m.createdAt; }
+      if(chatState.open&&chatState.lastAdminAt>(chatState.readAdminAt||0)){ chatState.readAdminAt=chatState.lastAdminAt; chatSave(); }
+    }
     return true;
   }
   function chatScroll(){ var log=document.getElementById('inqLog'); if(log){ log.scrollTop=log.scrollHeight; } }
@@ -364,14 +369,13 @@
       if(!res.ok||!res.data||res.data.ok!==true){ chatOffline(true); return; }
       chatOffline(res.data.online===false);
       var list=(res.data.messages||[]).slice().sort(function(a,b){ return (a.createdAt||0)-(b.createdAt||0); });
-      var added=false, adminNew=false;
+      var added=false;
       for(var i=0;i<list.length;i++){
         var m=list[i];
         if(!m||chatState.seen[m.id]) continue;
-        if(m.role==='admin') adminNew=true;
         if(chatAppend(m)) added=true;
       }
-      if(added){ chatScroll(); if(adminNew&&!chatState.open) chatBadge(true); }
+      if(added){ chatScroll(); if(!chatState.open&&(chatState.lastAdminAt||0)>(chatState.readAdminAt||0)) chatBadge(true); }
     }).catch(function(){
       chatState.busy=false;
       chatOffline(true);
@@ -446,6 +450,8 @@
       inqBtn.setAttribute('aria-expanded',open?'true':'false');
       chatState.open=open;
       if(open){
+        chatState.readAdminAt=chatState.lastAdminAt||chatState.readAdminAt||0;
+        chatSave();
         chatBadge(false);
         chatScroll();
         if(chatState.roomId){ chatStart(); chatPoll(); }
